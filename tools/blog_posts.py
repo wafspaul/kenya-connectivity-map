@@ -18,6 +18,7 @@ IMAGES = {
     'fibre': dict(id='1594915440248-1e419eba6611', name='Kirill Sh', user='kirill2020', alt='Fibre optic cables plugged into a network switch in a server rack'),
     'substation': dict(id='1509390144018-eeaf65052242', name='American Public Power Association', user='publicpowerorg', alt='Large electrical transformer in a power substation'),
     'dish': dict(id='1745697213293-21d6c972ac1a', name='Bernd Dittrich', user='hdbernd', alt='Large satellite dish against a blue sky'),
+    'tower2': dict(id='1721995656938-ddc26c0f5071', name='Dena Skulskaya', user='dena_skulskaya', alt='Cell phone tower against a blue sky'),
     'rooftop_dish': dict(id='1774818803650-0e6d893f68e5', name='Alberto Lung', user='albertolung', alt='Satellite dish mounted on a tiled roof among trees'),
 }
 NUM = {1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten'}
@@ -412,5 +413,42 @@ def build(c):
 <h2>What I do not know</h2>
 <p>No source I could read gives fixed internet or Starlink subscribers by county, so I cannot divide the 2.84 million by anything local. If the Authority publishes a county table I will add it to the map. Until then internet use from the 2022 survey stays my county measure, and it counts people, not subscriptions. TechTrendsKE also reports that Starlink's median download speed fell to 34.55 Mbps in March 2026 from roughly 47 Mbps a year earlier, citing Ookla data. I have not checked that figure against the Ookla source.</p>
 <p>Read the fibre side in my post on the <a href="/blog/kenya-fibre-tender-and-the-least-connected-counties/">fibre tender</a>, open {L('Nairobi')} on the <a href="/#county=nairobi">interactive map</a>, or see the <a href="/data/">data and sources</a> page."""))
+
+    # ------------------------------------------------------------ 15 Airtel 5G spectrum
+    t15 = sorted(P, key=lambda p: -p['towers_density'])
+    thin15 = t15[::-1][:5]
+    dense15 = t15[:5]
+    n15_lt10 = sum(1 for p in P if p['towers_density'] < 10)
+    n15_ge100 = sum(1 for p in P if p['towers_density'] >= 100)
+    s5g_now, s5g_then = 2103217, 1247713
+    g5 = (s5g_now / s5g_then - 1) * 100
+    gb_ratio = 64.4 / 15.8
+    assert t15[0]['county'] == 'Nairobi' and 60 < g5 < 75 and 4.0 < gb_ratio < 4.2
+    assert n15_lt10 >= 10 and all(p['towers_density'] < 10 for p in thin15)
+
+    def spd15(p): return 'excluded' if p['speed_flag'] else f"{p['speed_dl']:.1f}"
+    rows15 = [(L(p['county']), f"{p['towers_density']:,.1f}", f"{p['internet_ind']:.1f}%", spd15(p)) for p in dense15 + thin15]
+    posts.append(dict(
+        stitle="Airtel's 5G spectrum buy and Kenya's tower density",
+        slug='airtel-5g-spectrum-and-kenya-tower-density', date='2026-11-17', img='tower2',
+        title='Airtel bought 5G spectrum, but spectrum does not add towers',
+        desc=f"Airtel paid about Sh8.4 billion for 100 MHz of 3.5 GHz spectrum. {n15_lt10} counties have under 10 towers per 100 km² on my map. Here is what the deal does not change.",
+        faq=[("How much did Airtel Kenya pay for its 5G spectrum?", "About Sh8.4 billion, or USD 65 million, for 100 MHz in the 3.5 GHz band on a 25 year licence, according to Pulse Kenya, TechTrendsKE and Ecofin Agency. Airtel Africa announced the purchase on 30 October 2026."),
+             ("Does the spectrum purchase extend 5G coverage to new counties?", "Not by itself. Pulse Kenya says buying spectrum does not automatically expand coverage and that Airtel still has to build base stations, antennas, transmission links and power systems. None of the three reports names a county or a tower count."),
+             ("How many 5G subscriptions does Kenya have?", f"{s5g_now:,} in June 2026, up from {s5g_then:,} a year earlier, according to Communications Authority figures reported by Pulse Kenya.")],
+        html=f"""<p>Airtel Kenya paid about Sh8.4 billion for 100 MHz of spectrum in the 3.5 GHz band, on a 25 year licence. <a href="https://www.ecofinagency.com/news-digital/0311-60430-airtel-kenya-invests-65-million-in-5g-spectrum-to-challenge-safaricom" rel="noopener">Ecofin Agency</a> puts the price at USD 65 million. I checked what that changes on my map. It changes no county, and the reporting says why.</p>
+<h2>What Airtel bought</h2>
+<p>Ecofin reports that Airtel Africa announced the purchase on 30 October 2026, after approval from the Communications Authority. <a href="https://www.pulse.co.ke/story/airtel-kenyas-multi-billion-5g-upgrade-the-impact-on-internet-speeds-coverage-and-competition-2026110219020905668" rel="noopener">Pulse Kenya</a> and <a href="https://techtrendske.co.ke/2026/10/31/airtel-kenya-5g-spectrum/" rel="noopener">TechTrendsKE</a> give the same price, band and term. Pulse says plainly that buying spectrum does not automatically expand coverage. Airtel still has to invest in base stations, antennas, transmission links and power systems, and Pulse adds that 3.5 GHz generally needs a denser network of sites. Ecofin says the gain depends on further investment in towers and equipment and on how far Airtel's coverage actually reaches.</p>
+<p>None of the three reports gives a tower count, a county list or a rollout date. I did not find those anywhere else either.</p>
+<h2>The 5G numbers behind the deal</h2>
+<p>Pulse, citing Communications Authority statistics, reports {s5g_now:,} 5G subscriptions in June 2026 against {s5g_then:,} a year earlier. By my arithmetic that is growth of {g5:.1f}%. Ecofin and TechTrendsKE both report that 5G subscribers used an average 64.4 GB a month against 15.8 GB for 4G, about {gb_ratio:.1f} times as much. TechTrendsKE attributes that to Authority statistics for the quarter ended June. Ecofin gives no source for it. The reports also disagree on Airtel's share of mobile subscriptions, 26.8% in Ecofin and about 30.4% in a Pulse caption, so I do not quote either.</p>
+<h2>Where the towers are on my map</h2>
+<p>A denser network is the hard part, so I checked tower density. {n15_ge100} counties reach 100 or more towers per 100 km², and {n15_lt10} of 47 sit under 10. {L(t15[0]['county'])} leads at {t15[0]['towers_density']:,.0f}. {L(thin15[0]['county'])} is thinnest at {thin15[0]['towers_density']:.1f}.</p>
+{table(['County', 'Towers per 100 km²', 'Internet use', 'Download (Mbps)'], rows15)}
+{src_note('Towers: OpenCelliD, March 2026 refresh. Internet use: 2022 survey. Speed: Ookla Speedtest Intelligence, Q1 2026. The first five rows are the densest counties and the last five the thinnest.')}
+<p>My tower data counts every operator and every technology. I cannot tell you how many of these towers are Airtel's or carry 5G, so the table shows the physical base a 3.5 GHz network would have to build on, not Airtel's footprint.</p>
+<h2>What I read into it, and what I do not know</h2>
+<p>My reading is that the {n15_lt10} counties under 10 towers per 100 km² are the costliest places to run a band that needs close spacing. That is my inference from Pulse's point about density. No source says Airtel will skip any of them. I also do not know how many 5G sites Airtel runs, where they are, or what the deal does to prices. I will not mark a county as newly covered on the strength of a spectrum purchase.</p>
+<p>The baseline is in <a href="/blog/cell-tower-density-in-kenya-by-county/">cell tower density by county</a>, with speeds in <a href="/blog/mobile-internet-speed-in-kenya-by-county/">mobile internet speed by county</a>. For places towers miss entirely, read the post on <a href="/blog/satellite-to-phone-service-and-kenyas-sparse-counties/">satellite to phone service</a>. Open {L('Nairobi')} on the <a href="/#county=nairobi">interactive map</a> or see the <a href="/data/">data and sources</a> page."""))
 
     return posts
