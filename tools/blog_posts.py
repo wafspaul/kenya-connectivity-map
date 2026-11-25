@@ -17,6 +17,7 @@ IMAGES = {
     'lamu': dict(id='1558907530-b6ac430f8a8c', name='Photos By Beks', user='photosbybeks', alt='Wooden boat resting on a shoreline in Kenya'),
     'fibre': dict(id='1594915440248-1e419eba6611', name='Kirill Sh', user='kirill2020', alt='Fibre optic cables plugged into a network switch in a server rack'),
     'substation': dict(id='1509390144018-eeaf65052242', name='American Public Power Association', user='publicpowerorg', alt='Large electrical transformer in a power substation'),
+    'oil_rig': dict(id='1578356058390-f58c575337a2', name='Zach Theo', user='zacharytheodore', alt='An oil rig standing against the sky'),
     'dish': dict(id='1745697213293-21d6c972ac1a', name='Bernd Dittrich', user='hdbernd', alt='Large satellite dish against a blue sky'),
     'tower2': dict(id='1721995656938-ddc26c0f5071', name='Dena Skulskaya', user='dena_skulskaya', alt='Cell phone tower against a blue sky'),
     'rooftop_dish': dict(id='1774818803650-0e6d893f68e5', name='Alberto Lung', user='albertolung', alt='Satellite dish mounted on a tiled roof among trees'),
@@ -450,5 +451,38 @@ def build(c):
 <h2>What I read into it, and what I do not know</h2>
 <p>My reading is that the {n15_lt10} counties under 10 towers per 100 km² are the costliest places to run a band that needs close spacing. That is my inference from Pulse's point about density. No source says Airtel will skip any of them. I also do not know how many 5G sites Airtel runs, where they are, or what the deal does to prices. I will not mark a county as newly covered on the strength of a spectrum purchase.</p>
 <p>The baseline is in <a href="/blog/cell-tower-density-in-kenya-by-county/">cell tower density by county</a>, with speeds in <a href="/blog/mobile-internet-speed-in-kenya-by-county/">mobile internet speed by county</a>. For places towers miss entirely, read the post on <a href="/blog/satellite-to-phone-service-and-kenyas-sparse-counties/">satellite to phone service</a>. Open {L('Nairobi')} on the <a href="/#county=nairobi">interactive map</a> or see the <a href="/data/">data and sources</a> page."""))
+
+    # ------------------------------------------------------------ 16 Turkana oil drilling
+    bot16 = P[::-1][:3]
+    assert tur['rank'] == 47 and tur['elec_pct'] == min(p['elec_pct'] for p in P)
+    assert nbo['elec_pct'] > tur['elec_pct'] and tur["internet_ind"] < 35.0
+    n16_low = sum(1 for p in P if p['elec_pct'] < 20)
+    rows16 = [(L('Turkana'), f"{tur['internet_ind']:.1f}%", f"{tur['elec_pct']:.1f}%", f"{tur['towers_density']:.1f}", ordn(tur['rank'])),
+              (L('Nairobi'), f"{nbo['internet_ind']:.1f}%", f"{nbo['elec_pct']:.1f}%", f"{nbo['towers_density']:,.1f}", ordn(nbo['rank'])),
+              ('National figure', "35.0%", "38.7%", 'not set', 'not set')]
+    posts.append(dict(
+        slug='turkana-oil-drilling-and-the-least-connected-county', date='2026-11-24', img='oil_rig',
+        stitle='Turkana oil drilling and the least connected county',
+        title='Turkana started oil drilling, and it ranks last of 47 on my connectivity map',
+        desc=f"Drilling began in Turkana on 20 November 2026, with first oil set for 1 December. Turkana has {tur['elec_pct']:.1f}% electricity access on my map. No source gives a power plan.",
+        faq=[("When did oil drilling start in Turkana?", "On 20 November 2026 at the Amosing 1 pad in the South Lokichar Basin, according to The Rio Times. Business Daily reported on 18 November that drilling would start that Friday, 20 November."),
+             ("When is first oil production in Turkana?", "1 December 2026 is the first oil production day named by Energy CS Opiyo Wandayi, as reported by The Rio Times and Business Daily. The Rio Times says no export cargo date is confirmed."),
+             ("How much electricity access does Turkana have?", f"{tur['elec_pct']:.1f}% of households in the 2019 census data used on my map, the lowest of the 47 counties. None of the reports I read says how the field will be powered.")],
+        html=f"""<p>Kenya started drilling at the Amosing 1 pad in South Lokichar, Turkana County, on 20 November 2026. <a href="https://www.riotimesonline.com/kenya-targets-first-oil-export-1-december/" rel="noopener">The Rio Times</a> reports that Energy and Petroleum CS Opiyo Wandayi presided over the ceremony and named 1 December 2026 as the first oil production day. I checked Turkana on my map. The reports describe wells and trucks. They do not mention power, and Turkana is the county where my power figure is lowest.</p>
+<h2>What the reports say</h2>
+<p>The Rio Times names Gulf Energy E&amp;P BV SEZ as the contractor and says the GW70 rig, leased from Great Wall Drilling Company, was set up at Amosing 1 and 2 before the ceremony. It puts the first phase at more than 20,000 barrels a day from the Ngamia, Amosing, Twiga and Ekales fields, with a second phase of 50,000 barrels a day. The first 20,000 barrels a day are to go by road to Mombasa for storage at tank farms run by Kenya Petroleum Refineries Limited. The article says no export cargo date is confirmed and the ministry did not say how many wells will be producing on 1 December.</p>
+<p>The Rio Times says its articles come from an automated newsroom, so I checked the dates elsewhere. <a href="https://businessdailyafrica.com/bd/corporate/industry/kenya-to-start-crude-oil-drilling-in-south-lokichar-5675790" rel="noopener">Business Daily</a> reported on 18 November that drilling would start that Friday and that first production was set for 1 December. That article is behind a subscription, and I could read only its opening lines. <a href="https://www.kenyans.co.ke/news/127357-first-turkana-oil-drilling-rig-arrives-mombasa-ahead-december-deadline" rel="noopener">Kenyans.co.ke</a> reported on 25 September that the rig had docked at Kilindini Port and would go by road to Turkana, and that Gulf Energy's chief executive Paul Limoh had planned to begin drilling on 1 November. That plan slipped by about three weeks.</p>
+<h2>Where Turkana sits on my map</h2>
+<p>{L('Turkana')} ranks {ordn(tur['rank'])} of 47 on my composite score, at {tur['composite']:.1f} out of 100. {L(bot16[1]['county'])} and {L(bot16[2]['county'])} are the next two from the bottom. Its electricity access of {tur['elec_pct']:.1f}% is the lowest in the country, and {n16_low} counties sit under 20%.</p>
+{table(['County', 'Internet use', 'Electricity access', 'Towers per 100 km²', 'Composite rank'], rows16)}
+{src_note('Internet use: 2022 survey. Electricity: 2019 census. Towers: OpenCelliD, March 2026 refresh. The national figures are the ones my other posts use.')}
+<p>The county covers {tur['area_sqkm']:,.0f} km². It has {tur['towers_density']:.1f} cell towers per 100 km², and {tur['internet_ind']:.1f}% of people use the internet. Open <a href="/counties/turkana/">Turkana</a> or the <a href="/#county=turkana">interactive map</a> to see it beside its neighbours.</p>
+<h2>What the reports do not say</h2>
+<p>None of the three articles gives a power source for the rig, the early production facility or any worker camp. They give no grid connection, no solar plan and no phone coverage plan. They do not say how many people from Turkana will be employed. The Rio Times says revenue sharing between Gulf Energy, the state and Turkana County was not part of the 20 November announcement. I found no other source with those details, so I will not state any of them.</p>
+<h2>What I read into it</h2>
+<p>This part is my inference, not reporting. The Rio Times calls trucking the first physical test of the project, and 20,000 barrels a day moving by road is a large daily operation in a county with {tur['towers_density']:.1f} cell towers per 100 km² on my data. I cannot tell you where the road will be upgraded or what coverage the operation needs, because the reports do not say.</p>
+<p>The crude also matters outside Turkana. Kenyans.co.ke says securing crude supply is a challenge for the proposed Dangote refinery in Lamu, which I cover in my post on <a href="/blog/lamu-county-connectivity-and-the-lamu-refinery/">Lamu and the refinery</a>.</p>
+<h2>What I will do with it</h2>
+<p>I will not change any Turkana score on the strength of a drilling ceremony. If the Ministry or the utility publishes a connection date, a mini grid or a tower build for the field, it goes on the map with its source. For the national picture read <a href="/blog/electricity-access-by-county-in-kenya/">electricity access by county</a>, <a href="/blog/cell-tower-density-in-kenya-by-county/">cell tower density by county</a> and the <a href="/blog/most-and-least-connected-counties-in-kenya/">full county ranking</a>. Sources are on the <a href="/data/">data and sources</a> page."""))
 
     return posts
