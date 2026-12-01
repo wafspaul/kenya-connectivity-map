@@ -20,6 +20,7 @@ IMAGES = {
     'oil_rig': dict(id='1578356058390-f58c575337a2', name='Zach Theo', user='zacharytheodore', alt='An oil rig standing against the sky'),
     'dish': dict(id='1745697213293-21d6c972ac1a', name='Bernd Dittrich', user='hdbernd', alt='Large satellite dish against a blue sky'),
     'tower2': dict(id='1721995656938-ddc26c0f5071', name='Dena Skulskaya', user='dena_skulskaya', alt='Cell phone tower against a blue sky'),
+    'tower3': dict(id='1661095699423-d6ccb41e211f', name='Kabiur Rahman Riyad', user='riiyad', alt='A tall metal telecom tower rising against the sky'),
     'rooftop_dish': dict(id='1774818803650-0e6d893f68e5', name='Alberto Lung', user='albertolung', alt='Satellite dish mounted on a tiled roof among trees'),
 }
 NUM = {1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine', 10: 'Ten'}
@@ -484,5 +485,39 @@ def build(c):
 <p>The crude also matters outside Turkana. Kenyans.co.ke says securing crude supply is a challenge for the proposed Dangote refinery in Lamu, which I cover in my post on <a href="/blog/lamu-county-connectivity-and-the-lamu-refinery/">Lamu and the refinery</a>.</p>
 <h2>What I will do with it</h2>
 <p>I will not change any Turkana score on the strength of a drilling ceremony. If the Ministry or the utility publishes a connection date, a mini grid or a tower build for the field, it goes on the map with its source. For the national picture read <a href="/blog/electricity-access-by-county-in-kenya/">electricity access by county</a>, <a href="/blog/cell-tower-density-in-kenya-by-county/">cell tower density by county</a> and the <a href="/blog/most-and-least-connected-counties-in-kenya/">full county ranking</a>. Sources are on the <a href="/data/">data and sources</a> page."""))
+
+    # ------------------------------------------------------------ 17 Upfront spectrum fees
+    thin17 = sorted(P, key=lambda p: p['towers_density'])[:6]
+    n17_lt10 = sum(1 for p in P if p['towers_density'] < 10)
+    n17_both = sum(1 for p in P if p['towers_density'] < 10 and p['internet_ind'] < 35.0)
+    assert n17_lt10 >= 10 and all(p['towers_density'] < 10 for p in thin17)
+    assert 0 < n17_both <= n17_lt10
+    rows17 = [(L(p['county']), f"{p['towers_density']:.1f}", f"{p['internet_ind']:.1f}%", f"{p['elec_pct']:.1f}%", ordn(p['rank'])) for p in thin17]
+    desc17 = f"A draft bill would end instalments for spectrum fees above Sh1 billion. {n17_lt10} counties have under 10 towers per 100 km² on my map. The sources name no county."
+    assert 150 <= len(desc17) <= 160, len(desc17)
+    posts.append(dict(
+        stitle="Upfront spectrum fees and Kenya's thin tower counties",
+        slug='upfront-spectrum-fees-and-kenyas-thin-tower-counties', date='2026-12-01', img='tower3',
+        title=f"Spectrum fees may be paid upfront, and {n17_lt10} counties have under 10 towers",
+        desc=desc17,
+        faq=[("What does Kenya's draft bill change about spectrum fees?", "It deletes subsections 3, 4 and 5 of section 25A of the Kenya Information and Communications Act. Those subsections allow spectrum licence fees above one billion shillings to be paid in instalments over up to ten years. Under the draft, every applicant pays the prescribed fees in full before a licence is granted. This comes from the draft bill and its memorandum on the Communications Authority website."),
+             ("Is the upfront payment rule law yet?", "No. It is a draft. The Communications Authority page lists 17 November 2026 as the comment deadline and 25 November 2026 for a validation forum, and Business Daily says Parliament must approve it."),
+             ("Which counties would be affected?", f"None is named in the draft or in the parts of the Business Daily reports I could read. On my map {n17_lt10} counties have under 10 cell towers per 100 km², and that is the only county level fact I can add.")],
+        html=f"""<p>Kenya's draft Information and Communications (Amendment) Bill, 2026 would end the option to pay large spectrum fees in instalments. I read the draft and the reporting, then checked where towers are thinnest on my map. The bill says nothing about counties, so I tie a national fee rule to my own tower data and label each inference.</p>
+<h2>What the draft says</h2>
+<p>The Communications Authority hosts <a href="https://www.ca.go.ke/kica-ammendment-bill" rel="noopener">the draft bill page</a>. In <a href="https://www.ca.go.ke/sites/default/files/2026-11/KICA%20Amendment%20Bill%202026_0.pdf" rel="noopener">the bill itself</a> I could read the deletion of subsections 3, 4 and 5 of section 25A of the Kenya Information and Communications Act. The memorandum says those subsections let spectrum licence fees above one billion shillings be paid in instalments over up to ten years, and that every applicant would pay the prescribed fees in full before a licence is granted. The bill and its memorandum number that clause differently, so I cite the section and not the clause.</p>
+<p>The page lists 17 November 2026 as the deadline for comments and 25 November 2026 for a validation forum. Both dates have passed. A draft is not law, and Parliament still has to approve it.</p>
+<h2>What operators say</h2>
+<p><a href="https://www.businessdailyafrica.com/bd/corporate/companies/safaricom-airtel-face-upfront-spectrum-fee-payments-5657058" rel="noopener">Business Daily reported on 3 November</a> that the ICT Ministry proposes the change and that Safaricom, Airtel and Telkom Kenya would pay billions of shillings upfront. On 26 November it reported that <a href="https://www.businessdailyafrica.com/bd/corporate/technology/telcos-isps-warn-of-slow-spectrum-fees-5685294" rel="noopener">telcos and internet service providers warn</a> that upfront payment could divert money from network upgrades and slow the spread of faster internet. Both articles are behind a subscription and I could read only the opening paragraphs. I do not know what figures or places the full text gives.</p>
+<h2>Where towers are thinnest on my map</h2>
+<p>{n17_lt10} of 47 counties have under 10 cell towers per 100 km², and {n17_both} of those also sit below the 35.0% national internet use figure. These six are the thinnest.</p>
+{table(['County', 'Towers per 100 km²', 'Internet use', 'Electricity access', 'Composite rank'], rows17)}
+{src_note('Towers: OpenCelliD, March 2026 refresh. Internet use: 2022 survey. Electricity: 2019 census. The rows are the six counties with the fewest towers per 100 km².')}
+<p>My tower count covers every operator and every technology. It does not show whose towers they are or which sit on spectrum bought in instalments.</p>
+<h2>What I read into it</h2>
+<p>This part is my inference, not reporting. A fee paid in full before the licence is granted raises the cash an operator needs on day one. If an operator has a fixed budget, I would expect the first new sites to go where towers are already dense, such as {L('Nairobi')} at {nbo['towers_density']:,.0f} per 100 km². No source says that, and none names a county.</p>
+<h2>What I do not know</h2>
+<p>I do not know which operators use the instalment option today, how much any of them owes, whether existing licences would change, or whether Parliament will keep the clause. I found none of that in the sources I could read. I will not change a county score because of a bill. If fees change where towers go, it will show in a later tower refresh.</p>
+<p>For the baseline read <a href="/blog/cell-tower-density-in-kenya-by-county/">cell tower density by county</a>. For the last spectrum deal see <a href="/blog/airtel-5g-spectrum-and-kenya-tower-density/">Airtel's 5G spectrum buy</a>, and for places towers miss entirely see <a href="/blog/satellite-to-phone-service-and-kenyas-sparse-counties/">satellite to phone service</a>. Open the <a href="/#county={thin17[0]['slug']}">interactive map</a> at {disp(thin17[0]['county'])} or see the <a href="/data/">data and sources</a> page."""))
 
     return posts
