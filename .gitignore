@@ -9,3 +9,7 @@ desktop.ini
 *.zip
 *.tgz
 __pycache__/
+# KPLC notice PDFs, parse cache and browser bundle (53 MB): kept locally only
+data-raw/kplc-notices/*.pdf
+data-raw/kplc-notices/*.parsed.json
+data-raw/kplc_notices_bundle.json

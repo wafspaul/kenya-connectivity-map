@@ -24,6 +24,7 @@ The map has six selectable layers, each covering a different dimension of connec
 - 🟢 Existing mini-grids (22 sites)
 - 🟡 Mini-grids under development (26 sites)
 - 🟣 Proposed KOSAP mini-grid sites (121 sites)
+- 🔶 Planned maintenance outages per county (KPLC weekly notices, last 12 full months), shown in the county panel
 
 **School overlays** (visible on the Schools layer):
 - 🔵 Primary schools, clustered (20,586 schools)
@@ -55,6 +56,8 @@ This map fills that gap. It is built for businesses planning expansion into unde
 | Mini-grids (existing) | ENERGYDATA.INFO — Kenya Mini-Grid Registry | 2023 | 22 operational sites |
 | Mini-grids (development) | ENERGYDATA.INFO — Kenya Mini-Grid Registry | 2023 | 26 sites under development |
 | KOSAP sites | ENERGYDATA.INFO — KOSAP Proposed Sites | 2023 | 121 proposed Last Mile Connectivity Programme sites |
+| Planned outages | Kenya Power weekly Power Maintenance Notices (kplc.co.ke/customer-support) | Jun 2024 to Dec 2026, refreshed weekly | 117 notice PDFs parsed into 4,029 area windows; county tally in `data/kplc_outages_by_county.csv`, row level file kept private in `data-raw/` |
+| Households (outage rate) | 2019 Kenya Population & Housing Census, Vol. I, Table 2.3 (KNBS) | 2019 | Denominator for outage hours per 100,000 connected households |
 | School locations | Giga (UNICEF-ITU School Connectivity Project), School Location API | 2026 | 29,700 geolocated Kenyan schools, licensed under ODbL, credited to Giga and its contributors |
 | Digital Literacy Programme (DLP) | ICT Authority DigiSchool dashboard | 2026 | County-level device installation data (learner devices, teacher devices, routers, projectors); scraped from the public dashboard |
 | Sub-county boundaries | UN OCHA Common Operational Datasets (COD-AB), admin level 2 | 2019 vintage | 290 sub-counties, used to assign each school to a county and sub-county |
@@ -74,6 +77,17 @@ Composite = (Internet Usage × 0.35) + (Tower Density × 0.25) + (Mobile Speed �
 Each dimension is normalised to a 0–100 scale before weighting. Internet usage is weighted most heavily as the most direct measure of digital access; electricity is weighted lower since it is a precondition rather than a connectivity metric itself. For the four counties with a flagged Starlink speed bias (Garissa, Kitui, Mandera, Wajir), the speed term is dropped and the remaining weights (0.35 / 0.25 / 0.15) are rescaled to sum to 1.
 
 **Tower density normalisation (updated August 2026):** tower density per county ranges from 0.3 to 4,915.7 towers per 100km², a distribution heavily skewed by a small number of high-density urban counties (Nairobi, Mombasa, Kiambu). Tower density is normalised using **percentile rank** across all 47 counties, not min-max scaling, so a handful of outliers don't compress every other county's score toward zero. A county's tower score is its rank position among all 47 counties, scaled to 0–100.
+
+### Planned maintenance outages
+
+I parse every weekly Power Maintenance Notice in Kenya Power's archive with `tools/kplc_outages.py`. Each notice lists region, county, area, date and a time window. One row in the private dataset is one area window.
+
+- **Headline figure:** hours of announced maintenance per county over the last 12 full calendar months (currently 1 December 2025 to 30 November 2026), plus the same hours per 100,000 connected households. Connected households = 2019 census households × the electricity access figure on the map.
+- **Not in the composite score.** It is shown as a separate line in the electricity panel and on county pages.
+- **What it does not measure:** unplanned faults, evening supply shortfalls (99.9% of windows end by 6pm), cancelled or moved notices, or how many customers an area holds. An area can be one road or a whole town.
+- **Cleaning:** KPLC typos in years and months are pulled back into the notice's week and flagged (`date_corrected`); obvious AM/PM slips are fixed and flagged (`time_corrected`). Areas with no county line (the "North Eastern" region around Nairobi, and 2025 PDFs whose headers are images) get a county from a hand-checked place list (`county_source = place lookup`); 24 windows I could not place are left out.
+- **Coverage:** complete week by week from September 2024. One week is missing from KPLC's archive (23 February to 1 March 2026).
+- **Refresh:** `pip install pdfplumber`, then `python tools/kplc_outages.py` (downloads new notices, re-parses, rewrites the CSVs and the `KPLC_OUTAGES` line in `index.html`), then `python tools/build_pages.py`.
 
 ### Data quality notes
 

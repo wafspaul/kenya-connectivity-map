@@ -21,6 +21,8 @@ geo = var_json('KENYA_GEOJSON')
 counts = var_json('SCHOOLS_COUNTS')
 dlp = var_json('DLP_DATA')
 emp = var_json('EMPLOYMENT_DATA')
+out = var_json('KPLC_OUTAGES')  # written by tools/kplc_outages.py
+OUTM = out.pop('_meta')
 def norm(s): return re.sub(r'[^a-z]', '', s.lower())
 def disp(n): return n.replace('-', ' ')
 P = sorted([f['properties'] for f in geo['features']], key=lambda p: -p['composite'])
@@ -33,6 +35,10 @@ def _by(d):
     assert len(out) == 47, 'lookup mismatch'
     return out
 DLP, EMP = _by(dlp), _by(emp)
+OUT = _by(out)
+_MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+def longdate(d): y, m, dd = d.split('-'); return f"{int(dd)} {_MN[int(m) - 1]} {y}"
+OUT_PERIOD = f"{longdate(OUTM['start'])} and {longdate(OUTM['end'])}"
 def rank_by(key, skip_flag=False):
     xs = [p for p in P if not (skip_flag and p['speed_flag'])]
     xs.sort(key=lambda p: -p[key])
@@ -122,7 +128,7 @@ urls = []  # (url, lastmod, priority)
 def county_page(i, p):
     c = disp(p['county']); s = p['slug']; ck = p['county']
     sc = counts.get(ck, [0, 0, 0]); tot_sch = sum(sc)
-    d = DLP[ck]; e = EMP[ck]
+    d = DLP[ck]; e = EMP[ck]; o = OUT[ck]
     para1 = (f"{c} ranks {ordinal(p['rank'])} of 47 counties on my composite connectivity score, at {p['composite']:.1f} out of 100. "
              f"That puts it in the {TIER_TXT[p['tier']]} tier.")
     cmp_i = 'above' if p['internet_ind'] >= NAT_INT else 'below'
@@ -137,7 +143,8 @@ def county_page(i, p):
             ("Internet usage", f"{p['internet_ind']:.1f}%", f"{ordinal(R_INT[ck])} of 47", "KNBS / 2022 KDHS"),
             ("Electricity access", f"{p['elec_pct']:.1f}%", f"{ordinal(R_ELEC[ck])} of 47", "2019 Population and Housing Census"),
             ("Cell towers per 100 km²", f"{p['towers_density']:,.1f}", f"{ordinal(R_TOW[ck])} of 47", "OpenCelliD, Mar 2026"),
-            ("Average download speed", "Flagged" if p['speed_flag'] else f"{p['speed_dl']:.1f} Mbps", "n/a" if p['speed_flag'] else f"{ordinal(R_SPD[ck])} of 46", "Ookla Speedtest Intelligence, Q1 2026")]
+            ("Average download speed", "Flagged" if p['speed_flag'] else f"{p['speed_dl']:.1f} Mbps", "n/a" if p['speed_flag'] else f"{ordinal(R_SPD[ck])} of 46", "Ookla Speedtest Intelligence, Q1 2026"),
+            ("Planned outage hours, 12 months", f"{o['h']:,.0f} h", f"{ordinal(o['rh'])} most of 47", "KPLC weekly maintenance notices")]
     trs = ''.join(f"<tr><td>{esc(a)}</td><td><strong>{esc(b)}</strong></td><td>{esc(r)}</td><td class='src'>{esc(sr)}</td></tr>" for a, b, r, sr in rows)
     extra = ''
     if tot_sch:
@@ -146,7 +153,17 @@ def county_page(i, p):
             extra += f"<p>The ICT Authority DigiSchool dashboard shows {d['installed']:,} of {d['total']:,} schools with Digital Literacy Programme devices installed ({d['pct']:.1f}%).</p>"
     if e:
         extra += f"<h2>Employment</h2><p>The census lists a labour force participation rate of {e['lfpr']:.1f}% and an unemployment rate of {e['rate']:.1f}% in {c}.</p>"
+    if o['w']:
+        extra += (f"<h2>Planned power outages</h2><p>Kenya Power announced {o['w']} planned maintenance window{'s' if o['w'] != 1 else ''} in {esc(c)} between {OUT_PERIOD}, "
+                  f"{o['h']:,.0f} hours in total across {o['d']} day{'s' if o['d'] != 1 else ''}. Per 100,000 connected households that is {o['p']:,.0f} hours, "
+                  f"the {ordinal(o['rp'])} highest of 47 counties. The national figure is {OUTM['nat_per100k']:,.0f}.</p>"
+                  f"<p>I count only the daytime windows KPLC lists in its weekly maintenance notices. Unplanned faults are not in this number, and it does not feed the composite score.</p>")
+    else:
+        extra += (f"<h2>Planned power outages</h2><p>I found no planned maintenance windows for {esc(c)} in Kenya Power's weekly notices between {OUT_PERIOD}. "
+                  f"That does not mean supply never fails there. Unplanned faults are not in these notices"
+                  + (f", and only {p['elec_pct']:.1f}% of households had electricity at the 2019 census" if p['elec_pct'] < 30 else '') + ".</p>")
     rel = []
+    if o['rp'] <= 10 or not o['w']: rel.append(('planned-power-outages-by-county-in-kenya', 'Planned power outages by county in Kenya'))
     if ck == 'Lamu': rel.append(('lamu-county-connectivity-and-the-lamu-refinery', 'What the data says about Lamu as the refinery breaks ground'))
     if ck in ('Kilifi', 'Kwale'): rel.append(('kilifi-and-kwale-substations-and-electricity-access', 'Two new Coast substations and electricity access in Kilifi and Kwale'))
     if p['towers_density'] < 2: rel.append(('satellite-to-phone-service-and-kenyas-sparse-counties', 'Satellite to phone service and the counties towers miss'))
@@ -198,17 +215,21 @@ dataset = {"@context": "https://schema.org", "@type": "Dataset", "name": "Kenya 
     "url": SITE + "/data/", "creator": {"@type": "Person", "name": "Paul Wamocha", "url": "https://paulwamocha.work"},
     "spatialCoverage": {"@type": "Place", "name": "Kenya"}, "isAccessibleForFree": True, "keywords": ["Kenya", "internet access", "electricity access", "digital divide", "county data"],
     "variableMeasured": ["Internet usage (%)", "Electricity access (%)", "Cell towers per 100 km2", "Average mobile download speed (Mbps)", "Composite connectivity score"],
-    "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/kenya_county_connectivity.csv"}],
+    "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/kenya_county_connectivity.csv"},
+                     {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/kplc_outages_by_county.csv"}],
     "isBasedOn": ["KNBS / 2022 KDHS", "2019 Kenya Population and Housing Census", "OpenCelliD", "Ookla Speedtest Intelligence"]}
 SOURCES = [("Internet usage", "KNBS / 2022 Kenya Demographic and Health Survey", "2022"), ("Tower density", "OpenCelliD", "Mar 2026"),
            ("Mobile speed", "Ookla Speedtest Intelligence", "Q1 2026"), ("Electricity access", "2019 Kenya Population and Housing Census", "2019"),
            ("Grid and mini-grids", "ENERGYDATA.INFO Kenya Power Grid and Mini-Grid Registry", "2023"), ("School locations", "Giga (UNICEF/ITU) School Location API", "2026"),
-           ("School devices", "ICT Authority DigiSchool dashboard", "2026"), ("Sub-county boundaries", "UN OCHA COD-AB, admin level 2", "2019 vintage")]
+           ("School devices", "ICT Authority DigiSchool dashboard", "2026"), ("Sub-county boundaries", "UN OCHA COD-AB, admin level 2", "2019 vintage"),
+           ("Planned power outages", "Kenya Power weekly Power Maintenance Notices", f"{longdate(OUTM['start'])} to {longdate(OUTM['end'])}"),
+           ("Households (outage rate)", "2019 Kenya Population and Housing Census, Volume I, Table 2.3", "2019")]
 srows = ''.join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in SOURCES)
 body = f"""<p class="crumbs"><a href="/">Map</a> / Data</p>
 <h1>Kenya county connectivity data and sources</h1>
 <p class="lede">I built the map from public datasets and I list every one of them here. You can download the county table as a CSV.</p>
 <a class="cta" href="/data/kenya_county_connectivity.csv" download>Download county CSV (47 rows)</a>
+<p><a href="/data/kplc_outages_by_county.csv" download>Download planned outages by county (CSV, 47 rows)</a>. Hours of daytime maintenance Kenya Power announced in its weekly notices, {longdate(OUTM['start'])} to {longdate(OUTM['end'])}, with a rate per 100,000 connected households. I explain the method in <a href="/blog/planned-power-outages-by-county-in-kenya/">planned power outages by county</a>.</p>
 <h2>What is in the file</h2>
 <p>One row per county: composite score and tier, internet usage, electricity access, cell towers per 100 km², average mobile download speed and area. Samburu's speed value is blank because I flag it as distorted by a small number of Starlink users.</p>
 <h2>Sources</h2>
@@ -220,7 +241,7 @@ urls.append((page('data', 'Kenya County Connectivity Data & Sources (CSV)', 'Dow
 
 # ---------- blog ----------
 import blog_posts  # noqa: E402  (tools/blog_posts.py)
-posts = blog_posts.build(dict(P=P, ordinal=ordinal, disp=disp, D=DLP, E=EMP, R_INT=R_INT, R_ELEC=R_ELEC, counts=counts))
+posts = blog_posts.build(dict(P=P, ordinal=ordinal, disp=disp, D=DLP, E=EMP, R_INT=R_INT, R_ELEC=R_ELEC, counts=counts, O=OUT, OM=OUTM, longdate=longdate))
 MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 def nice(d): y, m, dd = d.split('-'); return f"{int(dd)} {MONTHS[int(m) - 1]} {y}"
 def photo(po, w, h):

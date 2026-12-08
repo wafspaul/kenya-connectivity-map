@@ -520,4 +520,44 @@ def build(c):
 <p>I do not know which operators use the instalment option today, how much any of them owes, whether existing licences would change, or whether Parliament will keep the clause. I found none of that in the sources I could read. I will not change a county score because of a bill. If fees change where towers go, it will show in a later tower refresh.</p>
 <p>For the baseline read <a href="/blog/cell-tower-density-in-kenya-by-county/">cell tower density by county</a>. For the last spectrum deal see <a href="/blog/airtel-5g-spectrum-and-kenya-tower-density/">Airtel's 5G spectrum buy</a>, and for places towers miss entirely see <a href="/blog/satellite-to-phone-service-and-kenyas-sparse-counties/">satellite to phone service</a>. Open the <a href="/#county={thin17[0]['slug']}">interactive map</a> at {disp(thin17[0]['county'])} or see the <a href="/data/">data and sources</a> page."""))
 
+    # ------------------------------------------------------------ 18 KPLC planned outages (dated snapshot, figures as published)
+    O = c['O']
+    out_rows = [('Nyeri', 252, 2062.5, 1252.2, 2), ('West-Pokot', 15, 113.0, 817.3, 28), ('Kwale', 45, 331.0, 777.0, 12),
+                ('Migori', 45, 368.5, 530.9, 7), ('Tharaka-Nithi', 22, 183.0, 503.2, 22), ('Kitui', 34, 289.0, 461.8, 16),
+                ('Kilifi', 47, 352.5, 424.8, 9), ('Kisumu', 88, 644.0, 418.2, 4), ('Turkana', 7, 60.0, 414.4, 34),
+                ('Taita-Taveta', 19, 135.0, 397.7, 25)]
+    out_rows = [(n if n in by else n.replace('-', ' '), w, h, p, r) for n, w, h, p, r in out_rows]
+    rows18 = [[L(n), w, f'{int(h + 0.5):,}', f'{p:,.0f}', ordn(r)] for n, w, h, p, r in out_rows]
+    desc18 = "Kenya Power announced 1,683 planned outage windows in a year. I read every weekly notice. Nyeri had 1,252 hours per 100,000 connected homes, 7 times Nairobi."
+    assert 150 <= len(desc18) <= 160, len(desc18)
+    posts.append(dict(
+        stitle='Planned power outages by county in Kenya',
+        slug='planned-power-outages-by-county-in-kenya', date='2026-12-08', img='pylons',
+        title='Nyeri had more planned power cuts per home than any other county',
+        desc=desc18,
+        faq=[("What counts as a planned power outage here?", "A maintenance window that Kenya Power announces in advance in its weekly Power Maintenance Notice, issued under Rule 27 of the Electric Power Rules. Each window has an area, a date, and a start and end time. Unplanned faults are not included."),
+             ("Which county had the most planned outage hours?", "Nairobi had the most hours in total, 2,498 across 312 windows between 1 December 2025 and 30 November 2026. Per 100,000 connected households, Nyeri ranks first at 1,252 hours, about seven times the Nairobi rate."),
+             ("Where does the data come from?", "From the 117 notices in Kenya Power's own archive on kplc.co.ke, which runs from mid 2024 to December 2026. I turned each PDF into rows of area, date and time and added them up by county. The county totals are a free download on the data page.")],
+        html=f"""<p>Kenya Power posts a maintenance notice every week. Each one lists the areas that will lose power, the date and the hours. I downloaded every notice in its archive, 117 PDFs going back to mid 2024, and turned them into a table by county.</p>
+<p>Between 1 December 2025 and 30 November 2026, Kenya Power announced 1,683 planned maintenance windows across 45 counties, 13,254 hours in total. This is the first measure on my map of how steady supply is, as opposed to whether a home is connected at all.</p>
+<h2>What a planned outage is</h2>
+<p>These are scheduled works: line maintenance, upgrades, new connections and road works. The typical window runs from 9am to 5pm, and the median is eight hours. All but two windows in the year ended by 6pm, and those two, both in Machakos, ran to 8pm.</p>
+<p>That matters for how you read it. The notices say nothing about the evening, which is when homes use the most power. Kenya Power is tendering for 360 MW of firm capacity for the 6pm to 10pm window by 2027, according to <a href="https://www.greenbuildingafrica.co.za/kenya-power-tenders-for-360-mw-of-firm-evening-peak-capacity-by-2027/" rel="noopener">Green Building Africa</a>. A county can do well on this measure and still struggle at night.</p>
+<h2>The counties with the most hours per connected home</h2>
+<p>Raw hours favour big networks, so I divide by connected households. I estimate those from the 2019 census household count times the electricity access figure on my map. Across Kenya the rate is 206 hours per 100,000 connected households.</p>
+{table(['County', 'Windows', 'Hours', 'Per 100k homes', 'Hours rank'], rows18)}
+{src_note('Per 100k homes means hours per 100,000 connected households. Hours rank is the county position by total hours. Kenya Power weekly Power Maintenance Notices, 1 December 2025 to 30 November 2026. Connected households: 2019 census households times electricity access. West Pokot and Turkana have under 15,000 connected households each, so a few windows move their rate a lot.')}
+<h2>Nyeri stands out</h2>
+<p>{L('Nyeri')} had 252 windows and 2,063 hours. Only {L('Nairobi')} had more hours, and Nairobi has about nine times as many connected homes. Per connected household, Nyeri's rate is 1,252 hours against Nairobi's 171.</p>
+<p>The windows are spread across the county, from Kiganjo and Ruring'u to Endarasha and Mweiga, and they run through the whole year. Nyeri's total also rose from 1,567 hours in the twelve months before. I checked the parser against the source notices for Nyeri line by line, and the count matches.</p>
+<p>This next part is my inference, not reporting. A pattern like this points to a sustained maintenance or upgrade programme on the Nyeri network, or to a regional office that lists its work in more detail than others. The notices do not say which, and I have not found a source that does.</p>
+<h2>Where the hours go in total</h2>
+<p>Five counties, Nairobi, Nyeri, Kiambu, Kisumu and Uasin Gishu, account for half of all planned outage hours. At the other end, I found no planned windows at all for {L('Mandera')} or {L('Wajir')}, and 13 counties had under 50 hours. In the far north that mostly reflects how few homes are on the grid.</p>
+<p>Nationally the total fell from 15,016 hours in the previous twelve months to 13,254. {L('Kiambu')} fell the most, from 1,255 hours to 784.</p>
+<h2>A check against the news</h2>
+<p>On 7 December <a href="https://k24.digital/news/kenya-power-lists-parts-of-10-counties-to-experience-power-outages-on-tuesday-december-8" rel="noopener">K24 Digital reported</a> outages in ten counties for Tuesday 8 December but named nine. My table has twelve windows in ten counties for that day, with the same times. The unnamed one is Kiambu: Ruaka, Kiambaa and Kerwa, which the notice files under Kenya Power's North Eastern region with no county line.</p>
+<h2>What I do not know</h2>
+<p>An area in a notice can be one road or a whole town, so I count windows and hours, not customers. Notices are sometimes cancelled or moved, and I have no record of that. The archive skips one week, 23 February to 1 March 2026. In the twelve months above, one window came with no county line and I placed it by hand. Across the full archive I placed 73 that way and left out 24 I could not place with confidence.</p>
+<p>The planned outage figures do not feed the composite score. Each county page now shows its own numbers, and the <a href="/data/">data page</a> has the county totals as a CSV. For the connection side of the story read <a href="/blog/electricity-access-by-county-in-kenya/">electricity access by county</a>, or open the <a href="/#county={by['Nyeri']['slug']}">interactive map</a> at Nyeri and switch to the Electricity layer."""))
+
     return posts
