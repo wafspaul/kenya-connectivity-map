@@ -7,7 +7,7 @@ region -> county -> area, with a date and a time window per area.
 
 This script turns those PDFs into two CSVs:
   data-raw/kplc_planned_outages.csv  one row per area-window (private, not deployed)
-  data/kplc_outages_by_county.csv    47 rows, 12-month and since-Sep-2024 tallies (public)
+  data-raw/kplc_outages_by_county.csv  47 rows, 12-month and since-Sep-2024 tallies (private; charts on /power-outages/)
 
 Usage:
   python tools/kplc_outages.py            # fetch new notices, then parse
@@ -31,7 +31,7 @@ HH_CSV = os.path.join(ROOT, 'data-raw', 'census2019_households.csv')
 # Row-level file stays in data-raw/ (tracked in git, excluded from the Vercel
 # deploy): it is the asset for paid reports. Only the county tally is public.
 OUT_ROWS = os.path.join(ROOT, 'data-raw', 'kplc_planned_outages.csv')
-OUT_COUNTY = os.path.join(ROOT, 'data', 'kplc_outages_by_county.csv')
+OUT_COUNTY = os.path.join(ROOT, 'data-raw', 'kplc_outages_by_county.csv')
 LISTING = 'https://www.kplc.co.ke/customer-support'
 UA = {'User-Agent': 'Mozilla/5.0 (kenyaconnectivitymap.co.ke data refresh)'}
 

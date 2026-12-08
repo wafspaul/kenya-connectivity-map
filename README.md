@@ -56,7 +56,7 @@ This map fills that gap. It is built for businesses planning expansion into unde
 | Mini-grids (existing) | ENERGYDATA.INFO — Kenya Mini-Grid Registry | 2023 | 22 operational sites |
 | Mini-grids (development) | ENERGYDATA.INFO — Kenya Mini-Grid Registry | 2023 | 26 sites under development |
 | KOSAP sites | ENERGYDATA.INFO — KOSAP Proposed Sites | 2023 | 121 proposed Last Mile Connectivity Programme sites |
-| Planned outages | Kenya Power weekly Power Maintenance Notices (kplc.co.ke/customer-support) | Jun 2024 to Dec 2026, refreshed weekly | 117 notice PDFs parsed into 4,029 area windows; county tally in `data/kplc_outages_by_county.csv`, row level file kept private in `data-raw/` |
+| Planned outages | Kenya Power weekly Power Maintenance Notices (kplc.co.ke/customer-support) | Jun 2024 to Dec 2026, refreshed weekly | 117 notice PDFs parsed into 4,029 area windows; county tally and row level file kept private in `data-raw/`; charts and the latest notice on `/power-outages/` |
 | Households (outage rate) | 2019 Kenya Population & Housing Census, Vol. I, Table 2.3 (KNBS) | 2019 | Denominator for outage hours per 100,000 connected households |
 | School locations | Giga (UNICEF-ITU School Connectivity Project), School Location API | 2026 | 29,700 geolocated Kenyan schools, licensed under ODbL, credited to Giga and its contributors |
 | Digital Literacy Programme (DLP) | ICT Authority DigiSchool dashboard | 2026 | County-level device installation data (learner devices, teacher devices, routers, projectors); scraped from the public dashboard |

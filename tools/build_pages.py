@@ -39,6 +39,29 @@ OUT = _by(out)
 _MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 def longdate(d): y, m, dd = d.split('-'); return f"{int(dd)} {_MN[int(m) - 1]} {y}"
 OUT_PERIOD = f"{longdate(OUTM['start'])} and {longdate(OUTM['end'])}"
+
+# Latest KPLC notice (rows from tools/kplc_outages.py) for the weekly list.
+_ROWS_CSV = os.path.join(ROOT, 'data-raw', 'kplc_planned_outages.csv')
+_ROWS = list(csv.DictReader(open(_ROWS_CSV, encoding='utf-8'))) if os.path.exists(_ROWS_CSV) else []
+_N0 = json.load(open(os.path.join(ROOT, 'data-raw', 'kplc-notices', 'index.json'), encoding='utf-8'))['notices'][0]
+_nd = re.search(r'(\d{2})\.(\d{2})\.(\d{4})', _N0['title'])
+NOTICE_DATE = f"{_nd.group(3)}-{_nd.group(2)}-{_nd.group(1)}" if _nd else ''
+WEEK = sorted([r for r in _ROWS if _N0['id'] in r['source_pdf'] and r['outage_date'] >= TODAY],
+              key=lambda r: (r['outage_date'], r['county'] or 'zz', r['start']))
+_DOW = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+def dayname(d): dd = datetime.date.fromisoformat(d); return f"{_DOW[dd.weekday()]} {dd.day} {_MN[dd.month - 1]}"
+def t12(t):
+    if not t: return ''
+    h, m = map(int, t.split(':')); return f"{h % 12 or 12}{':%02d' % m if m else ''}{'am' if h < 12 else 'pm'}"
+def tcase(x):
+    x = re.sub(r"\s+", ' ', x.title()).strip()
+    return re.sub(r"\b(Of|And|The|To|At)\b", lambda m: m.group(1).lower(), re.sub(r"(?<=\w)['’]S\b", "'s", x))
+def win_txt(r): return f"{t12(r['start'])} to {t12(r['end'])}" if r['start'] and r['end'] else 'time not stated'
+WK_JS = """<script>(function(){var t=new Date(),d=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+document.querySelectorAll('[data-day]').forEach(function(e){if(e.getAttribute('data-day')<d)e.remove()});
+document.querySelectorAll('[data-wk]').forEach(function(s){if(!s.querySelector('[data-day]')){var n=s.querySelector('.wk-none');if(n)n.hidden=false;var l=s.querySelector('.wk-live');if(l)l.remove()}});
+var q=document.getElementById('wkq');if(q)q.addEventListener('input',function(){var v=q.value.toLowerCase().trim();document.querySelectorAll('.wk li').forEach(function(li){li.hidden=!!v&&li.textContent.toLowerCase().indexOf(v)<0});
+document.querySelectorAll('.wkday').forEach(function(s){s.hidden=!s.querySelector('li:not([hidden])')})})})();</script>"""
 def rank_by(key, skip_flag=False):
     xs = [p for p in P if not (skip_flag and p['speed_flag'])]
     xs.sort(key=lambda p: -p[key])
@@ -68,6 +91,15 @@ footer.site{border-top:1px solid var(--border);padding:22px 16px;text-align:cent
 .posts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}.pc{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .pc>a{display:block}.pc img{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;display:block;background:var(--surface2)}.pc .pb{padding:14px 16px 16px}
 .pc h2{margin:0 0 4px;font-size:18px;line-height:1.3}.pc h2 a{text-decoration:none}.pc p{margin:0;font-size:15px}.pc .post-meta{margin:2px 0 8px}main.wide{max-width:1080px}.related{margin-top:34px}.related ul{margin-left:20px}
+.hb{margin:16px 0 6px}.hb .r{display:grid;grid-template-columns:112px 1fr 48px;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+.hb .t{height:13px;background:var(--surface2);border-radius:3px;position:relative}.hb .f{height:100%;background:#fb923c;border-radius:3px}.hb .r.me .f{background:var(--accent)}.hb .r.me{font-weight:700}
+.hb .n{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}.hb .avg{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--text);opacity:.55}
+.key{font-size:13px;color:var(--dim);margin:0 0 14px}.key i{display:inline-block;width:14px;border-top:2px dashed var(--text);opacity:.6;vertical-align:middle;margin:0 4px 0 0}
+.vc{display:flex;align-items:flex-end;gap:2px;height:190px;border-bottom:1px solid var(--border);margin-top:16px}.vc div{flex:1;background:#fb923c;border-radius:2px 2px 0 0;min-width:3px}.vc div.hi{background:var(--accent)}
+.vl{position:relative;height:22px;font-size:12px;color:var(--dim)}.vl span{position:absolute;top:3px;white-space:nowrap}
+details.more{margin:6px 0 18px}details.more summary{cursor:pointer;color:var(--accent);font-size:15px}
+.wkday h3{margin-top:22px}.wk{list-style:none}.wk li{padding:9px 0;border-bottom:1px solid var(--border);font-size:15px}.wk li b{color:var(--accent)}.wk details{font-size:14px;color:var(--dim);margin-top:4px}.wk summary{cursor:pointer}
+.wkq{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;margin:6px 0 4px}
 @media(max-width:900px){.posts{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){ul.plain{columns:1}.posts{grid-template-columns:1fr}}"""
 
 GA_TAG = "<!-- Google tag (gtag.js) -->\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-PGGQ0DJ427\"></script>\n<script>\nwindow.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', 'G-PGGQ0DJ427');\n</script>\n"
@@ -105,11 +137,11 @@ def page(path, title, desc, body, jsonld=None, og_type='website', img=None, extr
 </head>
 <body>
 <header class="site"><a class="brand" href="/">Kenya <span>Connectivity</span> Map</a>
-<nav><a href="/">Map</a><a href="/counties/">Counties</a><a href="/blog/">Blog</a><a href="/data/">Data</a></nav></header>
+<nav><a href="/">Map</a><a href="/counties/">Counties</a><a href="/power-outages/">Outages</a><a href="/blog/">Blog</a><a href="/data/">Data</a></nav></header>
 <main{' class="wide"' if wide else ''}>
 {body}
 </main>
-<footer class="site"><a href="/">Interactive map</a><a href="/counties/">All 47 counties</a><a href="/blog/">Blog</a><a href="/data/">Data and sources</a><p style="margin-top:10px">Built by <a href="https://paulwamocha.work">Paul Wamocha</a></p></footer>
+<footer class="site"><a href="/">Interactive map</a><a href="/counties/">All 47 counties</a><a href="/power-outages/">Planned power outages</a><a href="/blog/">Blog</a><a href="/data/">Data and sources</a><p style="margin-top:10px">Built by <a href="https://paulwamocha.work">Paul Wamocha</a></p></footer>
 </body>
 </html>
 """
@@ -162,6 +194,14 @@ def county_page(i, p):
         extra += (f"<h2>Planned power outages</h2><p>I found no planned maintenance windows for {esc(c)} in Kenya Power's weekly notices between {OUT_PERIOD}. "
                   f"That does not mean supply never fails there. Unplanned faults are not in these notices"
                   + (f", and only {p['elec_pct']:.1f}% of households had electricity at the 2019 census" if p['elec_pct'] < 30 else '') + ".</p>")
+    cw = [r for r in WEEK if r['county'] == ck]
+    if cw:
+        lis = ''.join(f"<li data-day='{r['outage_date']}'>{dayname(r['outage_date'])}: {esc(tcase(r['area']))}, {win_txt(r)}</li>" for r in cw)
+        extra += (f"<div data-wk><div class='wk-live'><h3>Coming planned outages in {esc(c)}</h3><p>Kenya Power's latest weekly notice lists these windows:</p><ul>{lis}</ul>"
+                  f"<p>The full list for all counties, with every place affected, is on the <a href='/power-outages/'>planned power outages page</a>.</p></div>"
+                  f"<p class='wk-none' hidden>See the <a href='/power-outages/'>planned power outages page</a> for the latest Kenya Power notice.</p></div>")
+    else:
+        extra += f"<p>I list every area in Kenya Power's latest weekly notice on the <a href='/power-outages/'>planned power outages page</a>.</p>"
     rel = []
     if o['rp'] <= 10 or not o['w']: rel.append(('planned-power-outages-by-county-in-kenya', 'Planned power outages by county in Kenya'))
     if ck == 'Lamu': rel.append(('lamu-county-connectivity-and-the-lamu-refinery', 'What the data says about Lamu as the refinery breaks ground'))
@@ -183,7 +223,7 @@ def county_page(i, p):
 <div class="wrap"><table><tr><th>Measure</th><th>Value</th><th>Rank</th><th>Source</th></tr>{trs}</table></div>
 {extra}
 <p class="src">All figures come from the datasets listed on the <a href="/data/">data and sources page</a>. The composite score formula is explained in <a href="/blog/how-i-built-the-kenya-connectivity-map/">how I built the map</a>.</p>
-{pn}"""
+{pn}{WK_JS if cw else ''}"""
     title = f"{c} County Internet and Electricity Access | Kenya Connectivity Map"
     desc = f"{c} County ranks {ordinal(p['rank'])} of 47 on connectivity: {p['internet_ind']:.1f}% internet usage, {p['elec_pct']:.1f}% electricity access and {p['towers_density']:,.1f} cell towers per 100 km²."
     u = page(f"counties/{s}", title, desc, body, [crumbs([("Map", SITE + "/"), ("Counties", SITE + "/counties/"), (c, f"{SITE}/counties/{s}/")])])
@@ -215,8 +255,7 @@ dataset = {"@context": "https://schema.org", "@type": "Dataset", "name": "Kenya 
     "url": SITE + "/data/", "creator": {"@type": "Person", "name": "Paul Wamocha", "url": "https://paulwamocha.work"},
     "spatialCoverage": {"@type": "Place", "name": "Kenya"}, "isAccessibleForFree": True, "keywords": ["Kenya", "internet access", "electricity access", "digital divide", "county data"],
     "variableMeasured": ["Internet usage (%)", "Electricity access (%)", "Cell towers per 100 km2", "Average mobile download speed (Mbps)", "Composite connectivity score"],
-    "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/kenya_county_connectivity.csv"},
-                     {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/kplc_outages_by_county.csv"}],
+    "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/kenya_county_connectivity.csv"}],
     "isBasedOn": ["KNBS / 2022 KDHS", "2019 Kenya Population and Housing Census", "OpenCelliD", "Ookla Speedtest Intelligence"]}
 SOURCES = [("Internet usage", "KNBS / 2022 Kenya Demographic and Health Survey", "2022"), ("Tower density", "OpenCelliD", "Mar 2026"),
            ("Mobile speed", "Ookla Speedtest Intelligence", "Q1 2026"), ("Electricity access", "2019 Kenya Population and Housing Census", "2019"),
@@ -229,7 +268,7 @@ body = f"""<p class="crumbs"><a href="/">Map</a> / Data</p>
 <h1>Kenya county connectivity data and sources</h1>
 <p class="lede">I built the map from public datasets and I list every one of them here. You can download the county table as a CSV.</p>
 <a class="cta" href="/data/kenya_county_connectivity.csv" download>Download county CSV (47 rows)</a>
-<p><a href="/data/kplc_outages_by_county.csv" download>Download planned outages by county (CSV, 47 rows)</a>. Hours of daytime maintenance Kenya Power announced in its weekly notices, {longdate(OUTM['start'])} to {longdate(OUTM['end'])}, with a rate per 100,000 connected households. I explain the method in <a href="/blog/planned-power-outages-by-county-in-kenya/">planned power outages by county</a>.</p>
+<p>Planned power outages have their own page: <a href="/power-outages/">planned outages by county</a>, with every area in Kenya Power's latest weekly notice and charts of the last 12 months.</p>
 <h2>What is in the file</h2>
 <p>One row per county: composite score and tier, internet usage, electricity access, cell towers per 100 km², average mobile download speed and area. Samburu's speed value is blank because I flag it as distorted by a small number of Starlink users.</p>
 <h2>Sources</h2>
@@ -238,6 +277,80 @@ body = f"""<p class="crumbs"><a href="/">Map</a> / Data</p>
 <p>Need county analysis for a programme, a network plan or a grant bid? Get in touch through <a href="https://paulwamocha.work">paulwamocha.work</a>.</p>"""
 urls.append((page('data', 'Kenya County Connectivity Data & Sources (CSV)', 'Download county-level internet, electricity, tower density and speed data for all 47 Kenyan counties, with a full list of sources.', body,
     [dataset, crumbs([("Map", SITE + "/"), ("Data", SITE + "/data/")])]), TODAY, '0.8'))
+
+# ---------- planned power outages page ----------
+def outage_page():
+    # Ranking chart: hours per 100k connected households, 12 months
+    ranked = sorted(P, key=lambda p: OUT[p['county']]['rp'])
+    mx = max(OUT[p['county']]['p'] for p in P) or 1
+    nat = OUTM['nat_per100k']
+    def bar(p):
+        o = OUT[p['county']]; me = ' me' if p['county'] == 'Nairobi' else ''
+        return (f"<div class='r{me}'><a href='/counties/{p['slug']}/'>{esc(disp(p['county']))}</a><div class='t'><div class='f' style='width:{o['p'] / mx * 100:.1f}%'></div>"
+                f"<span class='avg' style='left:{nat / mx * 100:.1f}%'></span></div><span class='n'>{o['p']:,.0f}</span></div>")
+    top, rest = ranked[:15], [p for p in ranked[15:]]
+    nb = [p for p in rest if p['county'] == 'Nairobi']
+    hb = ("<div class='hb' role='img' aria-label='Planned outage hours per 100,000 connected households, top 15 counties and Nairobi'>" + ''.join(bar(p) for p in top)
+          + (f"<div class='r' style='margin:2px 0'><span></span><span class='src'>&hellip; {ordinal(OUT['Nairobi']['rp'])} of 47</span><span></span></div>" + bar(nb[0]) if nb else '') + "</div>")
+    rest2 = [p for p in rest if p['county'] != 'Nairobi']
+    hb_rest = f"<details class='more'><summary>Show the other {len(rest2)} counties</summary><div class='hb'>" + ''.join(bar(p) for p in rest2) + "</div></details>"
+    zero = [disp(p['county']) for p in P if OUT[p['county']]['w'] == 0]
+    o1 = OUT[ranked[0]['county']]; onb = OUT['Nairobi']
+    # Monthly chart: full coverage months only
+    mh = {}
+    for r in _ROWS:
+        if r['hours'] and r['outage_date']:
+            k = r['outage_date'][:7]; mh[k] = mh.get(k, 0) + float(r['hours']) / int(r['shared_counties'] or 1)
+    months = [k for k in sorted(mh) if '2024-09' <= k <= OUTM['end'][:7]]
+    mmx = max(mh[k] for k in months)
+    def mlabel(k): y, m = k.split('-'); return f"{_MN[int(m) - 1][:3]} {y}"
+    peak = max(months, key=lambda k: mh[k]); low = min(months, key=lambda k: mh[k])
+    cols = ''.join(f"<div{' class=hi' if k == months[-1] else ''} style='height:{mh[k] / mmx * 100:.1f}%' title='{mlabel(k)}: {mh[k]:,.0f} hours'></div>" for k in months)
+    labs = ''.join(f"<span style='left:{i / len(months) * 100:.1f}%'>{k[:4]}</span>" for i, k in enumerate(months) if k.endswith('-01') or i == 0)
+    vc = f"<div class='vc' role='img' aria-label='Planned outage hours per month, {mlabel(months[0])} to {mlabel(months[-1])}'>{cols}</div><div class='vl'>{labs}</div>"
+    # Weekly list
+    if WEEK:
+        days = {}
+        for r in WEEK: days.setdefault(r['outage_date'], []).append(r)
+        blocks = ''
+        for d, rs in days.items():
+            lis = ''
+            for r in rs:
+                cty = disp(r['county']) if r['county'] else 'County not stated'
+                loc = r['locations'].strip()
+                lis += (f"<li><b>{esc(cty)}</b> &middot; {esc(tcase(r['area']))} &middot; {win_txt(r)}"
+                        + (f"<details><summary>Places affected</summary>{esc(loc)}</details>" if loc else '') + "</li>")
+            blocks += f"<div class='wkday' data-day='{d}'><h3>{dayname(d)}</h3><ul class='wk'>{lis}</ul></div>"
+        ncty = len({r['county'] for r in WEEK if r['county']})
+        wk = (f"<div data-wk><div class='wk-live'><p>Kenya Power's notice of {longdate(NOTICE_DATE)} lists {len(WEEK)} windows in {ncty} counties from {dayname(WEEK[0]['outage_date'])}. "
+              f"Search for your estate, town or county.</p><label class='src' for='wkq'>Find your area</label><input id='wkq' class='wkq' type='search' placeholder='Ruaka, Kitengela, Nyeri' autocomplete='off'>"
+              f"<!--wk-->{blocks}<!--/wk--><p class='src'>Source: <a href='{_N0['url']}'>Kenya Power maintenance notice, {longdate(NOTICE_DATE)}</a> (PDF). KPLC can change a window at short notice, so the notice itself is the final word.</p></div>"
+              f"<p class='wk-none' hidden>The windows in Kenya Power's notice of {longdate(NOTICE_DATE)} have passed. I add each new notice when KPLC publishes it, usually on a Thursday or Friday.</p></div>")
+    else:
+        wk = f"<p>The windows in Kenya Power's notice of {longdate(NOTICE_DATE)} have passed. I add each new notice when KPLC publishes it, usually on a Thursday or Friday.</p>"
+    body = f"""<p class="crumbs"><a href="/">Map</a> / Power outages</p>
+<h1>Planned power outages in Kenya by county</h1>
+<p class="lede">Kenya Power publishes a maintenance notice every week. It lists the areas that will lose power, the day and the hours. I read each one, sort it by county and keep the record here.</p>
+<h2>Coming planned outages</h2>
+{wk}
+<h2>Which counties lose the most hours</h2>
+<p>Between {OUT_PERIOD}, Kenya Power announced {OUTM['windows']:,} planned windows adding up to {OUTM['hours']:,.0f} hours. Big counties get more notices simply because they have more lines, so I divide each county's hours by its connected households.</p>
+<p>{esc(disp(ranked[0]['county']))} had {o1['p']:,.0f} hours per 100,000 connected homes, the most of any county. Nairobi had {onb['p']:,.0f}. {' and '.join(zero) if zero else 'No county'} had no planned windows at all.</p>
+{hb}
+<p class="key"><i></i>National rate, {nat:,.0f} hours per 100,000 connected homes. Nairobi in blue.</p>
+{hb_rest}
+<h2>Planned outage hours by month</h2>
+<p>The busiest month was {_MN[int(peak[5:]) - 1]} {peak[:4]} with {mh[peak]:,.0f} hours. The quietest was {_MN[int(low[5:]) - 1]} {low[:4]} with {mh[low]:,.0f}. {_MN[int(months[-1][5:]) - 1]} {months[-1][:4]}, the latest full month, is in blue.</p>
+{vc}
+<p class="src">My record is complete from September 2024. One notice, for the week of 23 February 2026, is missing from KPLC's archive, so February and March 2026 read a little low.</p>
+<h2>How I count</h2>
+<p>I count only the daytime maintenance windows in KPLC's weekly notices. Unplanned faults, load shedding and evening shortfalls are not in these numbers, and none of this feeds the composite score on the map. When one window covers two counties, I split its hours between them. The full method is in <a href="/blog/planned-power-outages-by-county-in-kenya/">Nyeri had more planned power cuts per home than any other county</a>.</p>
+<p>Need the full record for a county, with every area, date and time since September 2024? Get in touch through <a href="https://paulwamocha.work">paulwamocha.work</a>.</p>
+{WK_JS}"""
+    desc = (f"Every planned Kenya Power outage in the latest weekly notice, by day and county, plus {OUTM['hours']:,.0f} hours of outages over 12 months ranked for all 47 counties.")
+    return page('power-outages', 'KPLC Planned Power Outages This Week, by County', desc, body,
+                [crumbs([("Map", SITE + "/"), ("Power outages", SITE + "/power-outages/")])])
+urls.append((outage_page(), TODAY, '0.9'))
 
 # ---------- blog ----------
 import blog_posts  # noqa: E402  (tools/blog_posts.py)
@@ -300,10 +413,10 @@ BANNED = ['delve', 'pivotal', 'nuanced', 'robust', 'leverage', 'unlock', 'crucia
           'underscore', 'tapestry', 'bolster', 'garner', 'foster', 'vibrant', 'meticulous', 'enduring', 'showcase', 'highlight', 'interplay', 'intricate', 'landscape', 'testament', 'align',
           'genuinely', 'honestly', 'straightforward']
 bad = []
-for root_, _, fs in os.walk(os.path.join(ROOT, 'blog')):
+for root_, _, fs in [*os.walk(os.path.join(ROOT, 'blog')), (os.path.join(ROOT, 'power-outages'), [], ['index.html'])]:
     for fn in fs:
         if not fn.endswith('.html'): continue
-        raw = open(os.path.join(root_, fn), encoding='utf-8').read()
+        raw = re.sub(r'<!--wk-->.*?<!--/wk-->', '', open(os.path.join(root_, fn), encoding='utf-8').read(), flags=re.S)
         ld_txt = ' '.join(re.findall(r'<script type="application/ld\+json">(.*?)</script>', raw, re.S))
         ld_txt = re.sub(r'https?://[^"\s]+', '', ld_txt)
         t = re.sub(r'<(script|style)[^>]*>.*?</\1>', '', raw, flags=re.S)

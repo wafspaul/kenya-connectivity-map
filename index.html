@@ -544,7 +544,7 @@ header {
   <div class="modal-box">
     <button class="modal-close" id="methodology-close">✕</button>
     <h2>Methodology &amp; Data Sources</h2>
-    <p style="font-size:13px"><a href="/counties/" style="color:var(--accent)">All 47 county pages</a> · <a href="/blog/" style="color:var(--accent)">Blog</a> · <a href="/data/" style="color:var(--accent)">Download the data (CSV)</a></p>
+    <p style="font-size:13px"><a href="/counties/" style="color:var(--accent)">All 47 county pages</a> · <a href="/power-outages/" style="color:var(--accent)">Planned power outages</a> · <a href="/blog/" style="color:var(--accent)">Blog</a> · <a href="/data/" style="color:var(--accent)">Download the data (CSV)</a></p>
     <p>The Kenya Connectivity Map combines six data layers, four of which roll up into a single composite score. This page explains how that score is built, what each layer measures, where the data comes from, and where it falls short.</p>
 
     <h3>Composite Score Formula</h3>
@@ -995,7 +995,7 @@ function buildCountyHTML(name, p){
         <div class="metric-row"><span class="metric-label">Hours per 100k connected homes</span><span class="metric-val">${Math.round(_out.p).toLocaleString()}</span></div>
         ${cmpBar(Math.min(_out.p, 1000), Math.round(_outM.nat_per100k), 1000, '#fb923c')}
         <div class="metric-row"><span class="metric-label">Rank, per connected home</span><span class="metric-val">${_out.rp} of 47</span></div>`}
-        <div style="font-size:9.5px;color:var(--text-muted);margin-top:3px;opacity:.8">Daytime maintenance announced in KPLC's weekly notices, Dec 2025 to Nov 2026 (rank 1 = most hours). Unplanned faults and evening shortfalls are not included. Not part of the composite score.</div>
+        <div style="font-size:9.5px;color:var(--text-muted);margin-top:3px;opacity:.8">Daytime maintenance announced in KPLC's weekly notices, Dec 2025 to Nov 2026 (rank 1 = most hours). Unplanned faults and evening shortfalls are not included. Not part of the composite score. <a href="/power-outages/" style="color:var(--accent)">This week's planned outages</a></div>
       </div>` : ''}
       <div style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.07)">
         <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:5px">Mini-Grid Coverage</div>
